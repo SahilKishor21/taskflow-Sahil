@@ -20,6 +20,7 @@ TaskFlow is a frontend application for managing projects and tasks. Users can re
 | Icons | Lucide React |
 | Notifications | Sonner |
 | Date Formatting | date-fns |
+| Testing | Vitest + Testing Library |
 
 ## Architecture Decisions
 
@@ -52,15 +53,14 @@ JWT tokens and user data are stored in `localStorage`. The auth context reads fr
 - **No global state library**: Context + local state suffice at this scale. Would add TanStack Query with a real backend for caching and cache invalidation.
 - **Mock data is in-memory**: Changes persist only during the browser session. Acceptable for a demo.
 - **No form library**: Forms are simple enough for controlled components with manual validation. Would adopt React Hook Form + Zod with more complex forms.
-- **No test suite**: Chose to invest time in feature completeness and polish. Testing strategy outlined in "What I'd Do With More Time."
 
 ## Running Locally
 
 ### With Docker
 
 ```bash
-git clone https://github.com/your-name/taskflow
-cd taskflow
+git clone https://github.com/SahilKishor21/taskflow-Sahil.git
+cd taskflow-Sahil
 cp .env.example .env
 docker compose up
 # App available at http://localhost:3000
@@ -94,7 +94,7 @@ Additional test users (pre-seeded):
 | Jane Smith | jane@example.com | password123 |
 | Bob Johnson | bob@example.com | password123 |
 
-The seed data includes 1 project ("Website Redesign") with 3 tasks in different statuses (todo, in_progress, done).
+The seed data includes 7 projects (e.g., "Website Redesign", "Mobile App MVP", "API Documentation") with 3 tasks in different statuses (todo, in_progress, done) in the first project.
 
 ## API Reference
 
@@ -131,11 +131,19 @@ All project endpoints require `Authorization: Bearer <token>`.
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/projects` | List projects the user owns or has tasks in |
+| GET | `/projects` | List projects (paginated). Supports `?page=` and `?per_page=` query params |
 | POST | `/projects` | Create a project (owner = current user) |
 | GET | `/projects/:id` | Get project details + its tasks |
 | PATCH | `/projects/:id` | Update name/description (owner only) |
 | DELETE | `/projects/:id` | Delete project and all its tasks (owner only) |
+
+**Paginated Response (GET /projects):**
+```json
+{
+  "projects": [{ "id": "uuid", "name": "...", "description": "...", "owner_id": "uuid", "created_at": "..." }],
+  "pagination": { "page": 1, "per_page": 6, "total": 7, "total_pages": 2 }
+}
+```
 
 ### Tasks
 
